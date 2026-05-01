@@ -1,0 +1,16 @@
+country,year,xVXa,xSES,xRISK,xHIV,xTB,xtype ,xcause,yVXa,ySES,yRISK,yHIV,yTB,ytype,ycause,fn,age_from,age_thru,value,lo,hi,err,name,type,orig_err
+IDN,2010.5,NA,NA,all,NA,"nTB_dead, sTB_dead, OT_dead",count,NA,NA,NA,all,NA,all,stock,NA,1e5*x/y,0,99,51,47,56,3,TB_mort_0_99,inci,3
+IDN,2024.5,NA,NA,all,NA,"nTB_dead, sTB_dead, OT_dead",count,NA,NA,NA,all,NA,all,stock,NA,1e5*x/y,0,99,44,38,51,6.5,TB_mort_0_99,inci,6.5
+IDN,2024.5,NA,NA,all,NA,Not_count,count,NA,NA,NA,all,NA,all,stock,NA,1e5*x/y,0,99,296,236.8,355.2,59.2,TB_not_0_99,inci,59.2
+IDN,2024.5,NA,NA,all,NA,Not_count,count,NA,NA,NA,all,NA,all,stock,NA,1e5*x/y,0,14,200.8,160.6,241,40.2,TB_not_0_14,inci,40.2
+IDN,2024.5,NA,NA,all,NA,Not_count,count,NA,NA,NA,all,NA,all,stock,NA,1e5*x/y,15,99,334,267.2,400.8,66.8,TB_not_15_99,inci,66.8
+IDN,2024.5,NA,NA,all,NA,Inc_sTB_count,count,NA,NA,NA,all,NA,all,stock,NA,(1e5*x*0.86)/0.947/y,0,99,382,319,433,57,TB_inc_0_99,inci,57
+IDN,2024.5,NA,NA,all,NA,Inc_sTB_count,count,NA,NA,NA,all,NA,all,stock,NA,(1e5*x*0.86)/0.947/y,0,14,260,187.4,331.1,71.9,TB_inc_0_14,inci,71.9
+IDN,2024.5,NA,NA,all,NA,Inc_sTB_count,count,NA,NA,NA,all,NA,all,stock,NA,(1e5*x*0.86)/0.947/y,15,99,431.3,358.4,505.2,73.4,TB_inc_15_99,inci,73.4
+IDN,2024.5,NA,NA,current,NA,Inc_sTB_count,count,NA,NA,NA,current,NA,all,stock,NA,(1e5*x*0.86)/0.947/y,15,99,563.6,469,661,96,TB_incsmk_15_99,inci,96
+IDN,2014.5,NA,NA,all,NA,"aTB, sTB",stock,NA,NA,NA,all,NA,all,stock,NA,1e5*x/0.958/y,15,99,759,590,961,185.5,TB_prev_15_99,prev,185.5
+IDN,2021.5,NA,NA,all,NA,aTB,stock,NA,NA,NA,all,NA,"aTB, sTB",stock,NA,100*x/y,15,99,42.5,34,51,8.5,Ds_pct,ratio,8.5
+IDN,2024.5,NA,NA,current,NA,all,stock,NA,NA,NA,all,NA,all,stock,NA,x/y,15,99,1,0,2,1,Pe,ratio,1
+IDN,2024.5,NA,NA,current,NA,Inc_sTB_count,count,NA,NA,NA,current,NA,all,stock,NA,x/y,15,99,1,0,2,1,Inc_current,ratio,1
+IDN,2024.5,NA,NA,"previous, exposed, non",NA,Inc_sTB_count,count,NA,NA,NA,"previous, exposed, non",NA,all,stock,NA,x/y,15,99,1,0,2,1,Inc_non,ratio,1
+IDN,2024.5,,,,,,Pe,Inc_current,,,,,,,Inc_non,x*(a/b-1)/(x*(a/b-1)+1),15,99,0.175,0.063,0.291,0.114,PAF,ratio,0.114

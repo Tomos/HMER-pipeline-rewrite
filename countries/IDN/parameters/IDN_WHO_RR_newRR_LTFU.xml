@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?> <!--IGNORE THIS VERSION NUMBER. SEE ACTUAL VERSION NUMBER BELOW.-->
+<TB.Vx.model.inputfile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../TBmod-schema-M2.xsd">
+<!--NIH2-CORE-COMPv1.4: COMPREHENSIVE XML WITH FUNCTIONALITY FOR TIME-VARYING PARAMETERS AND INTERVENTION-SPECIFIC COMPARTMENTS-->
+
+  <simulation from.year="1900" thru.year="2051" dt="0.5">
+    <options>
+      <numerical.integration method="ode45" atol="1e-4" rtol="1e-4" min.value.for.state.var="-0.1"/>
+    </options>
+    <demography country.code="ignored" rescale.population="2050">
+      <from.data>
+        <population file="data/demographics.csv"/>
+        <birthrate from.population.data="true"/>
+        <mortality file="data/deathrates.csv"/>
+      </from.data>
+    </demography>
+    <contact.matrix file="data/all_contacts_2021.txt" Mtb-strain="s"/>
+  </simulation>
+
+  <output>
+    <detailed.output years="seq(2000,2050,0.5)" age.group.lower.limits="0,15,50" econ.output="true" suppress.zeros.in.stocks="false" suppress.zeros.in.flows="false" combine.stocks.and.flows="false">
+      <flows dim="TB" incidence="true" transmission="true" progression="true" treatment="true"/>
+      <flows dim="HIV" />
+      <flows dim="VXa" />
+      <flows dim="RISK"/>
+      <flows dim="SES" />
+    </detailed.output>
+  </output>
+
+  <ages lower.limits="5*(0:15)"/>
+  <VXa> <VXa.states> <state name="NA"/> </VXa.states> </VXa>
+  <SES> <SES.states> <state name="NA"/> </SES.states> </SES>
+  <RISK> 
+    <RISK.states>
+      <state name="non" fraction.at.birth="1"/> 
+      <state name="previous" fraction.at.birth="0"/>
+      <state name="current" fraction.at.birth="0"/>
+      <state name="exposed" fraction.at.birth="0"/>
+    </RISK.states>
+    <RISK.incidence> <!--CHECK once.per.yr & target.prev--> 
+      <incidence.data file="data/non_to_current_incidence.txt" times="1900,2019" values="3,3" proportions="false" denominator="susc" once.per.year="false" target.prevalence="true"/>
+      <incidence.data file="data/non_to_previous_incidence.txt" times="1900,2019" values="3,3" proportions="false" denominator="susc" once.per.year="false" target.prevalence="true"/>  
+      <incidence.data file="data/non_to_exposed_incidence.txt" times="1900,2019" values="3,3" proportions="false" denominator="susc" once.per.year="false" target.prevalence="true"/>  
+      <incidence.data file="data/exposed_to_non_incidence.txt" times="1900,2019" values="3,3" proportions="false" denominator="susc" once.per.year="false" target.prevalence="true"/>      
+          
+   </RISK.incidence>
+ </RISK>
+ <HIV> <HIV.states> <state name="NA"/> </HIV.states> </HIV>
+  <TB>
+    <TB.states>
+      <!--NATURAL HISTORY-->
+      <state name="S" fraction.at.birth="1"/> 
+      <state name="C"/>
+      <state name="R"/>
+      <state name="I"/>
+      <state name="nTB"/>
+      <state name="aTB"/>
+      <state name="sTB"/>
+      <state name="RT"/>
+      <state name="PT"/>
+
+      <!--ON TREATMENT-->
+      <state name="OT"/>
+
+      <!--CORE CALIBRATION/TESTING COMPARTMENTS-->
+      <state name="Inc_sTB_count"/>
+      <state name="Not_count"/>
+      <state name="nTB_dead"/>  
+      <state name="sTB_dead"/>
+      <state name="OT_dead"/>    
+      <state name="nTB_count"/>      
+      <state name="aTB_count"/>    
+      <state name="sTB_count"/>         
+      <state name="I_count"/>
+      <state name="OT_succ_count"/>  
+      <state name="OT_unsucc_count"/>  
+
+    </TB.states>
+
+    <seeded.infections name="multiplier" value="1.0"> <!--NEEDS TO CHANGE-->
+      <seeded.infection fraction="0.03"   age.from="0" age.thru="99" state="I"/>
+      <seeded.infection fraction="0.015"   age.from="0" age.thru="99" state="nTB"/>
+      <seeded.infection fraction="0.00525" age.from="0" age.thru="99" state="aTB"/>
+      <seeded.infection fraction="0.00675" age.from="0" age.thru="99" state="sTB"/> 
+    </seeded.infections>
+
+    <TB.progression>
+      <age.groups>
+        <age.group name="A0"/> 
+        <age.group name="A15"/> 
+      </age.groups>
+
+      <!--NATURAL HISTORY FLOWS-->
+      <TB.parameter name="infclr"       value="1.83"/>
+      <TB.parameter name="infnon"       value="0.10"/>
+      <TB.parameter name="infsub"       value="0.04"/>
+      <TB.parameter name="nonrec"       value="0.18"/>
+      <TB.parameter name="nonsub"       value="0.28"/>
+      <TB.parameter name="subnon"       value="1.3"/>
+      <TB.parameter name="subclin"      value="0.72"/>
+      <TB.parameter name="clinsub"      value="0.46"/> 
+      <TB.parameter name="mu_nTB"       value="0.01"/>
+      <TB.parameter name="mu_sTB"       value="0.068"/>
+
+      <!--TREATMENT + MDR FLOWS-->
+      <TB.parameter name="midx"         value="1970"/> 
+      <TB.parameter name="sh"           value="0.004"/> 
+      <TB.parameter name="eta"         value="0.99"/>
+      <TB.parameter name="comp_OT"      value="2.0"/>
+      <TB.parameter name="succ_OT"      value="0.904"/> 
+      <TB.parameter name="prop_NLTFU_OT" value="0.029"/> 
+      <TB.parameter name="prop_LTFU_OT" value="0.065"/>
+      <TB.parameter name="LTFU" value="0.5"/>
+      <TB.parameter name="relnon"       value="0.005"/> 
+      <TB.parameter name="relsub"       value="0.005"/> 
+      <TB.parameter name="trtot"        value="1.0"/> 
+
+      <!--AGE-SPECIFIC FLOWS-->
+      <TB.parameter age.group="A0"      name="mort_age"     value="1"/> 
+      <TB.parameter age.group="A15"     name="mort_age"     value="0"/>       
+      <TB.parameter age.group="A0"      name="prog_age"     value="1"/> 
+      <TB.parameter age.group="A15"     name="prog_age"     value="1"/> 
+      <TB.parameter age.group="A0"      name="dx_age"       value="1"/> 
+      <TB.parameter age.group="A15"     name="dx_age"       value="1"/>
+
+      <!--SMOKING PROGRESSION-SPECIFIC FLOWS-->    
+      <TB.parameter RISK.state="non" name="progsmk" value="1"/>
+      <TB.parameter RISK.state="previous" name="progsmk" value="1.13"/> 
+      <TB.parameter RISK.state="current" name="progsmk" value="1.13"/> 
+      <TB.parameter RISK.state="exposed" name="progsmk" value="1.04"/> 
+
+      <!--SMOKING MORTALITY-SPECIFIC FLOWS-->    <!--IS MORT APPLIED SAME TO ON/OFF TREAT???-->
+      <TB.parameter RISK.state="non" name="mortsmk" value="1"/>
+      <TB.parameter RISK.state="previous" name="mortsmk" value="1"/> 
+      <TB.parameter RISK.state="current" name="mortsmk" value="1.09"/> 
+      <TB.parameter RISK.state="exposed" name="mortsmk" value="1"/>
+
+
+      <!--SMOKING SUCCESS SPECIFIC FLOWS-->    
+      <TB.parameter RISK.state="non" name="succsmk" value="1"/>
+      <TB.parameter RISK.state="previous" name="succsmk" value="1"/> 
+      <TB.parameter RISK.state="current" name="succsmk" value="0.97"/> 
+      <TB.parameter RISK.state="exposed" name="succsmk" value="1"/> 
+
+      <!--SMOKING RELAPSE SPECIFIC FLOWS-->    
+      <TB.parameter RISK.state="non" name="relsmk" value="1"/>
+      <TB.parameter RISK.state="previous" name="relsmk" value="1.13"/> 
+      <TB.parameter RISK.state="current" name="relsmk" value="1.13"/> 
+      <TB.parameter RISK.state="exposed" name="relsmk" value="1.04"/>
+ 
+
+      <constant.transition.matrix> 
+        <!--NATURAL HISTORY-->
+        <transition from="I"        to="C"                   rate="infclr"/>
+        <transition from="I"        to="nTB"                 rate="infnon*prog_age*progsmk"/> 
+        <transition from="I"        to="aTB"                 rate="infsub*prog_age*progsmk"/> 
+        <transition from="nTB"      to="R"                   rate="nonrec*(1/prog_age)*(1/progsmk)"/> 
+        <transition from="nTB"      to="aTB"                 rate="nonsub*prog_age*progsmk"/> 
+        <transition from="aTB"      to="nTB"                 rate="subnon*(1/prog_age)*(1/progsmk)"/> 
+        <transition from="aTB"      to="sTB"                 rate="subclin*prog_age*progsmk"/>   
+        <transition from="sTB"      to="aTB"                 rate="clinsub*(1/prog_age)*(1/progsmk)"/> 
+
+        <!--BUSINESS-AS-USUAL ON TREATMENT-->
+        <transition from="OT"       to="RT"                  rate="comp_OT*(1-((prop_NLTFU_OT+LTFU*prop_LTFU_OT)*mortsmk))*succ_OT*succsmk"/>
+        <transition from="OT"       to="OT_dead"             rate="comp_OT*((prop_NLTFU_OT+LTFU*prop_LTFU_OT)*mortsmk)"/>
+        <transition from="OT"       to="sTB"                 rate="comp_OT*(1-((prop_NLTFU_OT+LTFU*prop_LTFU_OT)*mortsmk))*(1-(succ_OT*succsmk))"/>
+
+        <!--BUSINESS-AS-USUAL TREATED-->
+        <transition from="RT"       to="PT"                  rate="trtot"/>
+         
+        <!--BUSINESS-AS-USUAL RELAPSE-->                 
+        <transition from="RT"       to="nTB"                 rate="relnon*relsmk"/>
+        <transition from="RT"       to="aTB"                 rate="relsub*relsmk"/>
+
+        <!--MORTALITY-->
+        <transition from="nTB"      to="nTB_dead"            rate="mu_nTB*mort_age*mortsmk"/> 
+        <transition from="sTB"      to="sTB_dead"            rate="mu_sTB*mortsmk"/> 
+        
+        <!--CORE CALIBRATION/TESTING COMPARTMENTS-->
+        <transition from="aTB"      to="Inc_sTB_count"       rate="subclin*prog_age*progsmk"/> 
+        <transition from="OT"       to="OT_succ_count"       rate="comp_OT*(1-((prop_NLTFU_OT+LTFU*prop_LTFU_OT)*mortsmk))*succ_OT*succsmk"/> 
+        <transition from="OT"       to="OT_unsucc_count"     rate="comp_OT*(1-((prop_NLTFU_OT+LTFU*prop_LTFU_OT)*mortsmk))*(1-(succ_OT*succsmk))"/>         
+
+      </constant.transition.matrix>
+
+      <transition.matrix name="init">
+        <!--BUSINESS-AS-USUAL - TREATMENT INITIATION-->    
+        <transition from="sTB"      to="OT"                  rate="eta*dx_age"/> 
+        <transition from="sTB"      to="Not_count"           rate="eta*dx_age"/> 
+        <multiplier name="tinit" times="1960:2020" values="1/(1+exp(-sh*(x-midx)))"/>
+      </transition.matrix>
+    </TB.progression>
+
+    <TB.infectivity>
+      <age.groups> 
+        <age.group name="A0"/> 
+        <age.group name="A15"/> 
+      </age.groups> 
+      <TB.parameter name="t"        value="0.81"/>
+
+      <!--AGE-SPECIFIC FLOWS-->
+      <TB.parameter age.group="A0"    name="k"    value="1"/> 
+      <TB.parameter age.group="A15"   name="k"    value="1"/> 
+
+      <infectivity.matrix Mtb-strain="s"> <!--INFECTIOUS TB COMPARTMENTS-->
+        <infectivity state="aTB"   value="t*k"/> 
+        <infectivity state="sTB"   value="1*k"/> 
+      </infectivity.matrix>
+    </TB.infectivity>
+
+    <TB.transmission>
+      <TB.parameter name="pT"    value="0.0013"/>
+      <TB.parameter name="cscal" value="1"/>
+      <TB.parameter name="p"     value="0.21"/>
+      <TB.parameter name="g"     value="4.27"/>
+      <TB.parameter RISK.state="non" name="infsmk" value="1"/>
+      <TB.parameter RISK.state="previous" name="infsmk" value="1.13"/> 
+      <TB.parameter RISK.state="current" name="infsmk" value="1.13"/> 
+      <TB.parameter RISK.state="exposed" name="infsmk" value="1.04"/> 
+      <TB.parameter name="HMER_val"   value="4.27"/>
+
+      <transmission.matrix Mtb-strain="s"> <!--TB TRANSMISSION-->
+
+        <!--TRANSMISSION: non TREATED-->
+        <transition from="S"    to="I"            rate="pT*cscal*infsmk"/>
+        <transition from="C"    to="I"            rate="pT*cscal*infsmk"/>
+        <transition from="R"    to="I"            rate="pT*cscal*p*infsmk"/> 
+        <transition from="PT"   to="I"            rate="pT*cscal*g*infsmk"/> 
+
+        <!--CORE CALIBRATION/TESTING COMPARTMENTS-->
+        <transition from="S"    to="I_count"      rate="pT*cscal*infsmk"/>   
+        <transition from="C"    to="I_count"      rate="pT*cscal*infsmk"/>   
+        <transition from="R"    to="I_count"      rate="pT*cscal*p*infsmk"/>  
+        <transition from="PT"   to="I_count"      rate="pT*cscal*g*infsmk"/> 
+        
+        <multiplier name="inf_s" times="1900,2020" values="1,1"/>
+      </transmission.matrix>
+    </TB.transmission>
+  </TB>
+</TB.Vx.model.inputfile>

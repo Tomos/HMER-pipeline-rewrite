@@ -1,0 +1,1094 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" vc:minVersion="1.1" elementFormDefault="qualified">
+  
+  <!--============================================-->
+  <!-- Basic Type Definitions -->
+  <!--============================================-->
+  
+  <!-- Runge-Kutta numerical integration methods -->
+  <xs:simpleType name="rkMethod">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="euler"/>
+      <xs:enumeration value="rk2"/>
+      <xs:enumeration value="rk4"/>
+      <xs:enumeration value="rk23"/>
+      <xs:enumeration value="ode23"/>
+      <xs:enumeration value="rk23bs"/>
+      <xs:enumeration value="rk34f"/>
+      <xs:enumeration value="rk45ck"/>
+      <xs:enumeration value="rk45f"/>
+      <xs:enumeration value="rk45e"/>
+      <xs:enumeration value="rk45dp6"/>
+      <xs:enumeration value="rk45dp7"/>
+      <xs:enumeration value="ode45"/>
+      <xs:enumeration value="rk78f"/>
+      <xs:enumeration value="rk78dp"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Model dimension names -->
+  <xs:simpleType name="dimname">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="VXa"/>
+      <xs:enumeration value="TREAT"/>
+      <xs:enumeration value="RISK"/>
+      <xs:enumeration value="DRUGSENS"/>
+      <xs:enumeration value="TB"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!--============================================-->
+  <!-- Numerical Constraints -->
+  <!--============================================-->
+  
+  <!-- Incidence denominator types -->
+  <xs:simpleType name="incidence.denominator">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="susc"/>
+      <xs:enumeration value="all"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Fraction between 0 and 1 -->
+  <xs:simpleType name="fraction">
+    <xs:restriction base="xs:double">
+      <xs:minInclusive value="0.0"/>
+      <xs:maxInclusive value="1.0"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Non-negative double with upper limit -->
+  <xs:simpleType name="nonnegdouble">
+    <xs:restriction base="xs:double">
+      <xs:minInclusive value="0.0"/>
+      <xs:maxInclusive value="1e6"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Age in years -->
+  <xs:simpleType name="ageinyears">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="99"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Sequence of years -->
+  <xs:simpleType name="yearseq">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="(\d+)(,\s*\d+)*"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Sequence of numbers -->
+  <xs:simpleType name="numberseq">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="(\d+\.?\d*)+(,\s*(\d+\.?\d*))*"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Parameter name -->
+  <xs:simpleType name="parametername">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-zA-Z]*\d*.*"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Age group ID -->
+  <xs:simpleType name="agegroupID">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="A[0-9]{1,2}"/>
+    </xs:restriction>
+  </xs:simpleType>
+  
+  <!-- Incidence data element -->
+  <xs:complexType name="incidence">
+    <xs:sequence>
+      <xs:element ref="incidence.data" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+  
+  <!-- Incidence data element -->
+  <xs:element name="incidence.data">
+    <xs:complexType>
+      <xs:attribute use="required" name="file" type="xs:string"/>
+      <xs:attribute use="required" name="times" type="xs:string"/>
+      <xs:attribute use="required" name="values" type="xs:string"/>
+      <xs:attribute default="false" name="proportions" type="xs:boolean"/>
+      <xs:attribute default="susc" name="denominator" type="incidence.denominator"/>
+      <xs:attribute default="false" name="once.per.year" type="xs:boolean"/>
+      <xs:attribute default="false" name="target.prevalence" type="xs:boolean"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- TB.Vx.model.inputfile element -->
+  <xs:element name="TB.Vx.model.inputfile">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="simulation"/>
+        <xs:element ref="output"/>
+        <xs:element ref="ages"/>
+        <xs:element ref="VXa"/>
+        <xs:element ref="TREAT"/>
+        <xs:element ref="RISK"/>
+        <xs:element ref="DRUGSENS"/>
+        <xs:element ref="TB"/>
+      </xs:sequence>
+    </xs:complexType>
+    
+    <!-- NAMED DIMENSIONS (UNIQUE FUNCTIONALITY) -->
+    
+    <!-- AGE -->
+    <!-- Age group key in the VXa.progression nodeset-->
+    <xs:key name="age.group.key.VXa.prog">
+      <xs:selector xpath="VXa/VXa.progression/age.groups/age.group"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    <!-- Age group key in the TREAT.progression nodeset-->
+    <xs:key name="age.group.key.TREAT.prog">
+      <xs:selector xpath="TREAT/TREAT.progression/age.groups/age.group"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    <!-- Age group key in the RISK.progression nodeset-->
+    <xs:key name="age.group.key.RISK.prog">
+      <xs:selector xpath="RISK/RISK.progression/age.groups/age.group"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    <!-- Age group key in the DRUGSENS.progression nodeset-->
+    <xs:key name="age.group.key.DRUGSENS.prog">
+      <xs:selector xpath="DRUGSENS/DRUGSENS.progression/age.groups/age.group"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    <!-- Age group key in the TB.progression nodeset-->
+    <xs:key name="age.group.key.TB.prog">
+      <xs:selector xpath="TB/TB.progression/age.groups/age.group"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    <!-- Age group key in the TB.infectivity nodeset-->
+    <xs:key name="age.group.key.TB.infc">
+      <xs:selector xpath="TB/TB.infectivity/age.groups/age.group"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    
+    <!-- AGE ON PROGRESSION -->
+    <!-- Age group key used to allow VXa parameters to depend on age groups in the VXa.progression nodeset-->
+    <xs:keyref name="age.group.key.VXa.prog.ref" refer="age.group.key.VXa.prog">
+      <xs:selector xpath="VXa/VXa.progression/VXa.parameter"/>
+      <xs:field xpath="@age.group"/>
+    </xs:keyref>
+    <!-- Age group key used to allow TREAT parameters to depend on age groups in the TREAT.progression nodeset-->
+    <xs:keyref name="age.group.key.TREAT.prog.ref" refer="age.group.key.TREAT.prog">
+      <xs:selector xpath="TREAT/TREAT.progression/TREAT.parameter"/>
+      <xs:field xpath="@age.group"/>
+    </xs:keyref>
+    <!-- Age group key used to allow RISK parameters to depend on age groups in the RISK.progression nodeset-->
+    <xs:keyref name="age.group.key.RISK.prog.ref" refer="age.group.key.RISK.prog">
+      <xs:selector xpath="RISK/RISK.progression/RISK.parameter"/>
+      <xs:field xpath="@age.group"/>
+    </xs:keyref>
+    <!-- Age group key used to allow DRUGSENS parameters to depend on age groups in the DRUGSENS.progression nodeset-->
+    <xs:keyref name="age.group.key.DRUGSENS.prog.ref" refer="age.group.key.DRUGSENS.prog">
+      <xs:selector xpath="DRUGSENS/DRUGSENS.progression/DRUGSENS.parameter"/>
+      <xs:field xpath="@age.group"/>
+    </xs:keyref>
+    <!-- Age group key used to allow TB parameters to depend on age groups in the TB.progression nodeset-->
+    <xs:keyref name="age.group.key.TB.prog.ref" refer="age.group.key.TB.prog">
+      <xs:selector xpath="TB/TB.progression/TB.parameter"/>
+      <xs:field xpath="@age.group"/>
+    </xs:keyref>
+    <!-- Age group key used to allow TB parameters to depend on age groups in the TB.infectivity nodeset-->
+    <xs:keyref name="age.group.key.TB.infc.ref" refer="age.group.key.TB.infc">
+      <xs:selector xpath="TB/TB.infectivity/TB.parameter"/>
+      <xs:field xpath="@age.group"/>
+    </xs:keyref>
+    
+    <!--VXA-->
+    <xs:key name="VXa.key">
+      <xs:selector xpath="VXa/VXa.states/state"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    
+    <!--VXA ON PROGRESSION -->
+    <!--VXa key used to allow TREAT parameters to depend on VXa states, in the TREAT.progression nodeset-->
+    <xs:keyref name="VXa.ref.TREAT.prog" refer="VXa.key">
+      <xs:selector xpath="TREAT/TREAT.progression/TREAT.parameter"/>
+      <xs:field xpath="@VXa.state | 'DEF'"/>
+    </xs:keyref>
+    <!--VXa key used to allow RISK parameters to depend on VXa states, in the RISK.progression nodeset-->
+    <xs:keyref name="VXa.ref.RISK.prog" refer="VXa.key">
+      <xs:selector xpath="RISK/RISK.progression/RISK.parameter"/>
+      <xs:field xpath="@VXa.state | 'DEF'"/>
+    </xs:keyref>
+    <!--VXa key used to allow DRUGSENS parameters to depend on VXa states, in the DRUGSENS.progression nodeset-->
+    <xs:keyref name="VXa.ref.DRUGSENS.prog" refer="VXa.key">
+      <xs:selector xpath="DRUGSENS/DRUGSENS.progression/DRUGSENS.parameter"/>
+      <xs:field xpath="@VXa.state | 'DEF'"/>
+    </xs:keyref>
+    <!--VXa key used to allow TB parameters to depend on VXa states, in the TB.progression nodeset-->
+    <xs:keyref name="VXa.ref.TB.prog" refer="VXa.key">
+      <xs:selector xpath="TB/TB.progression/TB.parameter"/>
+      <xs:field xpath="@VXa.state | 'DEF'"/>
+    </xs:keyref>
+    
+    <!--VXA ON TB INFECTIVITY -->
+    <!--VXa key used to allow TB parameters to depend on VXa states, in the TB.infectivity nodeset-->
+    <xs:keyref name="VXa.ref.TB.infc" refer="VXa.key">
+      <xs:selector xpath="TB/TB.infectivity/TB.parameter"/>
+      <xs:field xpath="@VXa.state"/>
+    </xs:keyref>
+    
+    <!--VXA ON TB TRANSMISSION -->
+    <!--VXa key used to allow TB parameters to depend on VXa states, in the TB.transmission nodeset-->
+    <xs:keyref name="VXa.ref.TB.trans" refer="VXa.key">
+      <xs:selector xpath="TB/TB.transmission/TB.parameter"/>
+      <xs:field xpath="@VXa.state"/>
+    </xs:keyref>
+    
+    <!--VXA ON CONSTANT TRANSITIONS -->
+    <!--VXa key used to allow VXa progression 'from' to only be VXa states, in the VXa dimension-->
+    <xs:keyref name="VXa.ref.VXa.prog.from" refer="VXa.key">
+      <xs:selector xpath="VXa/VXa.progression/constant.transition.matrix/transition"/>
+      <xs:field xpath="@from"/>
+    </xs:keyref>
+    <!--VXa key used to allow VXa progression 'to' to only be VXa states, in the VXa dimension-->
+    <xs:keyref name="VXa.ref.VXa.prog.to" refer="VXa.key">
+      <xs:selector xpath="VXa/VXa.progression/constant.transition.matrix/transition"/>
+      <xs:field xpath="@to"/>
+    </xs:keyref>
+    
+    <!--TREAT-->
+    <xs:key name="TREAT.key">
+      <xs:selector xpath="TREAT/TREAT.states/state"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    
+    <!--TREAT ON PROGRESSION -->
+    <!--TREAT key used to allow VXa parameters to depend on TREAT states, in the VXa.progression nodeset-->
+    <xs:keyref name="TREAT.ref.VXa.prog" refer="TREAT.key">
+      <xs:selector xpath="VXa/VXa.progression/VXa.parameter"/>
+      <xs:field xpath="@TREAT.state | 'DEF'"/>
+    </xs:keyref>
+    <!--TREAT key used to allow RISK parameters to depend on TREAT states, in the RISK.progression nodeset-->
+    <xs:keyref name="TREAT.ref.RISK.prog" refer="TREAT.key">
+      <xs:selector xpath="RISK/RISK.progression/RISK.parameter"/>
+      <xs:field xpath="@TREAT.state | 'DEF'"/>
+    </xs:keyref>
+    <!--TREAT key used to allow DRUGSENS parameters to depend on TREAT states, in the DRUGSENS.progression nodeset-->
+    <xs:keyref name="TREAT.ref.DRUGSENS.prog" refer="TREAT.key">
+      <xs:selector xpath="DRUGSENS/DRUGSENS.progression/DRUGSENS.parameter"/>
+      <xs:field xpath="@TREAT.state | 'DEF'"/>
+    </xs:keyref>
+    <!--TREAT key used to allow TB parameters to depend on TREAT states, in the TB.progression nodeset-->
+    <xs:keyref name="TREAT.ref.TB.prog" refer="TREAT.key">
+      <xs:selector xpath="TB/TB.progression/TB.parameter"/>
+      <xs:field xpath="@TREAT.state | 'DEF'"/>
+    </xs:keyref>
+    
+    <!--TREAT ON TB INFECTIVITY -->
+    <!--TREAT key used to allow TB parameters to depend on TREAT states, in the TB.infectivity nodeset-->
+    <xs:keyref name="TREAT.ref.TB.infc" refer="TREAT.key">
+      <xs:selector xpath="TB/TB.infectivity/TB.parameter"/>
+      <xs:field xpath="@TREAT.state"/>
+    </xs:keyref>
+    
+    <!--TREAT ON TB TRANSMISSION -->
+    <!--TREAT key used to allow TB parameters to depend on TREAT states, in the TB.transmission nodeset-->
+    <xs:keyref name="TREAT.ref.TB.trans" refer="TREAT.key">
+      <xs:selector xpath="TB/TB.transmission/TB.parameter"/>
+      <xs:field xpath="@TREAT.state"/>
+    </xs:keyref>
+    
+    <!--TREAT ON CONSTANT TRANSITIONS -->
+    <!--TREAT key used to allow TREAT progression 'from' to only be TREAT states, in the TREAT dimension-->
+    <xs:keyref name="TREAT.ref.TREAT.prog.from" refer="TREAT.key">
+      <xs:selector xpath="TREAT/TREAT.progression/constant.transition.matrix/transition"/>
+      <xs:field xpath="@from"/>
+    </xs:keyref>
+    <!--TREAT key used to allow TREAT progression 'to' to only be TREAT states, in the TREAT dimension-->
+    <xs:keyref name="TREAT.ref.TREAT.prog.to" refer="TREAT.key">
+      <xs:selector xpath="TREAT/TREAT.progression/constant.transition.matrix/transition"/>
+      <xs:field xpath="@to"/>
+    </xs:keyref>
+    
+    <!--RISK-->
+    <xs:key name="RISK.key">
+      <xs:selector xpath="RISK/RISK.states/state"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    
+    <!--RISK ON PROGRESSION -->
+    <!--RISK key used to allow VXa parameters to depend on RISK states, in the VXa.progression nodeset-->
+    <xs:keyref name="RISK.ref.VXa.prog" refer="RISK.key">
+      <xs:selector xpath="VXa/VXa.progression/VXa.parameter"/>
+      <xs:field xpath="@RISK.state | 'DEF'"/>
+    </xs:keyref>
+    <!--RISK key used to allow TREAT parameters to depend on RISK states, in the TREAT.progression nodeset-->
+    <xs:keyref name="RISK.ref.TREAT.prog" refer="RISK.key">
+      <xs:selector xpath="TREAT/TREAT.progression/TREAT.parameter"/>
+      <xs:field xpath="@RISK.state | 'DEF'"/>
+    </xs:keyref>
+    <!--RISK key used to allow DRUGSENS parameters to depend on RISK states, in the DRUGSENS.progression nodeset-->
+    <xs:keyref name="RISK.ref.DRUGSENS.prog" refer="RISK.key">
+      <xs:selector xpath="DRUGSENS/DRUGSENS.progression/DRUGSENS.parameter"/>
+      <xs:field xpath="@RISK.state | 'DEF'"/>
+    </xs:keyref>
+    <!--RISK key used to allow TB parameters to depend on RISK states, in the TB.progression nodeset-->
+    <xs:keyref name="RISK.ref.TB.prog" refer="RISK.key">
+      <xs:selector xpath="TB/TB.progression/TB.parameter"/>
+      <xs:field xpath="@RISK.state | 'DEF'"/>
+    </xs:keyref>
+    
+    <!--RISK ON TB INFECTIVITY -->
+    <!--RISK key used to allow TB parameters to depend on RISK states, in the TB.infectivity nodeset-->
+    <xs:keyref name="RISK.ref.TB.infc" refer="RISK.key">
+      <xs:selector xpath="TB/TB.infectivity/TB.parameter"/>
+      <xs:field xpath="@RISK.state"/>
+    </xs:keyref>
+    
+    <!--RISK ON TB TRANSMISSION -->
+    <!--RISK key used to allow TB parameters to depend on RISK states, in the TB.transmission nodeset-->
+    <xs:keyref name="RISK.ref.TB.trans" refer="RISK.key">
+      <xs:selector xpath="TB/TB.transmission/TB.parameter"/>
+      <xs:field xpath="@RISK.state"/>
+    </xs:keyref>
+    
+    <!--RISK ON CONSTANT TRANSITIONS -->
+    <!--RISK key used to allow RISK progression 'from' to only be RISK states, in the RISK dimension-->
+    <xs:keyref name="RISK.ref.RISK.prog.from" refer="RISK.key">
+      <xs:selector xpath="RISK/RISK.progression/constant.transition.matrix/transition"/>
+      <xs:field xpath="@from"/>
+    </xs:keyref>
+    <!--RISK key used to allow RISK progression 'to' to only be RISK states, in the RISK dimension-->
+    <xs:keyref name="RISK.ref.RISK.prog.to" refer="RISK.key">
+      <xs:selector xpath="RISK/RISK.progression/constant.transition.matrix/transition"/>
+      <xs:field xpath="@to"/>
+    </xs:keyref>
+    
+    <!--DRUGSENS-->
+    <xs:key name="DRUGSENS.key">
+      <xs:selector xpath="DRUGSENS/DRUGSENS.states/state"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    
+    <!--DRUGSENS ON PROGRESSION -->
+    <!--DRUGSENS key used to allow VXa parameters to depend on DRUGSENS states, in the VXa.progression nodeset-->
+    <xs:keyref name="DRUGSENS.ref.VXa.prog" refer="DRUGSENS.key">
+      <xs:selector xpath="VXa/VXa.progression/VXa.parameter"/>
+      <xs:field xpath="@DRUGSENS.state | 'DEF'"/>
+    </xs:keyref>
+    <!--DRUGSENS key used to allow TREAT parameters to depend on DRUGSENS states, in the TREAT.progression nodeset-->
+    <xs:keyref name="DRUGSENS.ref.TREAT.prog" refer="DRUGSENS.key">
+      <xs:selector xpath="TREAT/TREAT.progression/TREAT.parameter"/>
+      <xs:field xpath="@DRUGSENS.state | 'DEF'"/>
+    </xs:keyref>
+    <!--DRUGSENS key used to allow RISK parameters to depend on DRUGSENS states, in the RISK.progression nodeset-->
+    <xs:keyref name="DRUGSENS.ref.RISK.prog" refer="DRUGSENS.key">
+      <xs:selector xpath="RISK/RISK.progression/RISK.parameter"/>
+      <xs:field xpath="@DRUGSENS.state | 'DEF'"/>
+    </xs:keyref>
+    <!--DRUGSENS key used to allow TB parameters to depend on DRUGSENS states, in the TB.progression nodeset-->
+    <xs:keyref name="DRUGSENS.ref.TB.prog" refer="DRUGSENS.key">
+      <xs:selector xpath="TB/TB.progression/TB.parameter"/>
+      <xs:field xpath="@DRUGSENS.state | 'DEF'"/>
+    </xs:keyref>
+    
+    <!--DRUGSENS ON TB INFECTIVITY -->
+    <!--DRUGSENS key used to allow TB parameters to depend on DRUGSENS states, in the TB.infectivity nodeset-->
+    <xs:keyref name="DRUGSENS.ref.TB.infc" refer="DRUGSENS.key">
+      <xs:selector xpath="TB/TB.infectivity/TB.parameter"/>
+      <xs:field xpath="@DRUGSENS.state"/>
+    </xs:keyref>
+    
+    <!--DRUGSENS ON TB TRANSMISSION -->
+    <!--DRUGSENS key used to allow TB parameters to depend on DRUGSENS states, in the TB.transmission nodeset-->
+    <xs:keyref name="DRUGSENS.ref.TB.trans" refer="DRUGSENS.key">
+      <xs:selector xpath="TB/TB.transmission/TB.parameter"/>
+      <xs:field xpath="@DRUGSENS.state"/>
+    </xs:keyref>
+    
+    <!--DRUGSENS ON CONSTANT TRANSITIONS -->
+    <!--DRUGSENS key used to allow DRUGSENS progression 'from' to only be DRUGSENS states, in the DRUGSENS dimension-->
+    <xs:keyref name="DRUGSENS.ref.DRUGSENS.prog.from" refer="DRUGSENS.key">
+      <xs:selector xpath="DRUGSENS/DRUGSENS.progression/constant.transition.matrix/transition"/>
+      <xs:field xpath="@from"/>
+    </xs:keyref>
+    <!--DRUGSENS key used to allow DRUGSENS progression 'to' to only be DRUGSENS states, in the DRUGSENS dimension-->
+    <xs:keyref name="DRUGSENS.ref.DRUGSENS.prog.to" refer="DRUGSENS.key">
+      <xs:selector xpath="DRUGSENS/DRUGSENS.progression/constant.transition.matrix/transition"/>
+      <xs:field xpath="@to"/>
+    </xs:keyref>
+    
+    <!--TB-->
+    <xs:key name="TB.key">
+      <xs:selector xpath="TB/TB.states/state"/>
+      <xs:field xpath="@name"/>
+    </xs:key>
+    
+    <!--TB ON PROGRESSION -->
+    <!--TB key used to allow VXa parameters to depend on TB states, in the VXa.progression nodeset-->
+    <xs:keyref name="TB.ref.VXa.prog" refer="TB.key">
+      <xs:selector xpath="VXa/VXa.progression/VXa.parameter"/>
+      <xs:field xpath="@TB.state | 'DEF'"/>
+    </xs:keyref>
+    <!--TB key used to allow TREAT parameters to depend on TB states, in the TREAT.progression nodeset-->
+    <xs:keyref name="TB.ref.TREAT.prog" refer="TB.key">
+      <xs:selector xpath="TREAT/TREAT.progression/TREAT.parameter"/>
+      <xs:field xpath="@TB.state | 'DEF'"/>
+    </xs:keyref>
+    <!--TB key used to allow RISK parameters to depend on TB states, in the RISK.progression nodeset-->
+    <xs:keyref name="TB.ref.RISK.prog" refer="TB.key">
+      <xs:selector xpath="RISK/RISK.progression/RISK.parameter"/>
+      <xs:field xpath="@TB.state | 'DEF'"/>
+    </xs:keyref>
+    <!--TB key used to allow DRUGSENS parameters to depend on TB states, in the DRUGSENS.progression nodeset-->
+    <xs:keyref name="TB.ref.DRUGSENS.prog" refer="TB.key">
+      <xs:selector xpath="DRUGSENS/DRUGSENS.progression/DRUGSENS.parameter"/>
+      <xs:field xpath="@TB.state | 'DEF'"/>
+    </xs:keyref>
+    
+    <!--TB ON INFECTIVITY -->
+    <!--TB key used to allow TB states to depend on TB states in the TB.infectivity nodeset-->
+    <xs:keyref name="TB.ref.TB.infc" refer="TB.key">
+      <xs:selector xpath="TB/TB.infectivity/infectivity.matrix/infectivity"/>
+      <xs:field xpath="@state"/>
+    </xs:keyref>
+    
+    <!--TB ON TRANSMISSION -->
+    <!--TB key used to allow TB transmission 'from' to only be TB states, in the TB dimension-->
+    <xs:keyref name="TB.ref.TB.transm.from" refer="TB.key">
+      <xs:selector xpath="TB/TB.transmission/transmission.matrix/transition"/>
+      <xs:field xpath="@from"/>
+    </xs:keyref>
+    <!--TB key used to allow TB transmission 'to' to only be TB states, in the TB dimension-->
+    <xs:keyref name="TB.ref.TB.transm.to" refer="TB.key">
+      <xs:selector xpath="TB/TB.transmission/transmission.matrix/transition"/>
+      <xs:field xpath="@to"/>
+    </xs:keyref>
+    
+    <!--TB ON CONSTANT TRANSITIONS -->
+    <!--TB key used to allow TB progression 'from' to only be TB states, in the TB dimension-->
+    <xs:keyref name="TB.ref.TB.prog.from" refer="TB.key">
+      <xs:selector xpath="TB/TB.progression/constant.transition.matrix/transition"/>
+      <xs:field xpath="@from"/>
+    </xs:keyref>
+    <!--TB key used to allow TB progression 'to' to only be TB states, in the TB dimension-->
+    <xs:keyref name="TB.ref.TB.prog.to" refer="TB.key">
+      <xs:selector xpath="TB/TB.progression/constant.transition.matrix/transition"/>
+      <xs:field xpath="@to"/>
+    </xs:keyref>
+    
+    <!--DRUGSENS ON TB SEEDED INFECTION -->
+    <!--DRUGSENS key used to allow TB seeded infections to only be DRUGSENS states-->
+    <xs:keyref name="DRUGSENS.seeded.DRUGSENS.ref" refer="DRUGSENS.key">
+      <xs:selector xpath="DRUGSENS/seeded.infections/seeded.infection"/>
+      <xs:field xpath="@DRUGSENS.seeded.state"/>
+    </xs:keyref>
+  </xs:element>
+  
+  <!-- Simulation element -->
+  <xs:element name="simulation">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="options"/>
+        <xs:element ref="demography"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="contact.matrix"/>
+      </xs:sequence>
+      <xs:attribute use="required" name="from.year" type="xs:integer"/>
+      <xs:attribute use="required" name="thru.year" type="xs:integer"/>
+      <xs:attribute default="0.5" name="dt" type="fraction"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Options element -->
+  <xs:element name="options">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="2" ref="numerical.integration"/>
+        <xs:element minOccurs="0" ref="intervention.start"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Intervention start element -->
+  <xs:element name="intervention.start">
+    <xs:complexType>
+      <xs:attribute default="VXa" name="from.incidence.data" type="xs:string"/>
+      <xs:attribute default="1e6" name="year" type="nonnegdouble"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Numerical integration element -->
+  <xs:element name="numerical.integration">
+    <xs:complexType>
+      <xs:attribute default="1900" name="from.year" type="xs:integer"/>
+      <xs:attribute default="ode23" name="method" type="rkMethod"/>
+      <xs:attribute default="5000" name="maxsteps" type="xs:nonNegativeInteger"/>
+      <xs:attribute default="0.0" name="hmin" type="fraction"/>
+      <xs:attribute default="0.2" name="hini" type="fraction"/>
+      <xs:attribute default="1e-6" name="rtol" type="fraction"/>
+      <xs:attribute default="1e-6" name="atol" type="fraction"/>
+      <xs:attribute default="-0.03" name="min.value.for.state.var" type="xs:double"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Demography element -->
+  <xs:element name="demography">
+    <xs:complexType>
+      <xs:choice>
+        <xs:element ref="from.data"/>
+        <xs:element ref="from.distribution"/>
+      </xs:choice>
+      <xs:attribute name="country.code" use="required" type="xs:string"/>
+      <xs:attribute name="rescale.population" use="required" type="xs:double"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- From data element -->
+  <xs:element name="from.data">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="population"/>
+        <xs:element ref="birthrate"/>
+        <xs:element ref="mortality"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- From distribution element -->
+  <xs:element name="from.distribution">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="population"/>
+        <xs:element ref="birthrate"/>
+        <xs:element ref="mortality"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Contact matrix element -->
+  <xs:element name="contact.matrix">
+    <xs:complexType>
+      <xs:attribute use="optional" name="file" type="xs:string"/>
+      <xs:attribute use="optional" name="Mtb-strain" type="xs:string"/>
+      <xs:attribute default="false" name="use.transpose.initial.contact.matrix" type="xs:boolean"/>
+      <xs:attribute use="optional" name="output.years" type="xs:string"/>
+      <xs:attribute default="true" name="ignore.risk.group.mixing" type="xs:boolean"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Output element -->
+  <xs:element name="output">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="final.population.as.fraction"/>
+        <xs:element minOccurs="0" maxOccurs="1" ref="detailed.output"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Final population as fraction element -->
+  <xs:element name="final.population.as.fraction">
+    <xs:complexType>
+      <xs:attribute use="required" name="file" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Detailed output element -->
+  <xs:element name="detailed.output">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="5" maxOccurs="5" ref="flows"/>
+      </xs:sequence>
+      <xs:attribute use="required" name="years" type="xs:string"/>
+      <xs:attribute use="optional" name="age.group.lower.limits" type="xs:string"/>
+      <xs:attribute default="false" name="econ.output" type="xs:boolean"/>
+      <xs:attribute default="false" name="suppress.zeros.in.stocks" type="xs:boolean"/>
+      <xs:attribute default="false" name="suppress.zeros.in.flows" type="xs:boolean"/>
+      <xs:attribute default="false" name="combine.stocks.and.flows" type="xs:boolean"/>
+      <xs:attribute default="NA" name="excluded.from.dHIVTBx" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Flows element -->
+  <xs:element name="flows">
+    <xs:complexType>
+      <xs:attribute use="required" name="dim" type="xs:string"/>
+      <xs:attribute default="false" name="transmission" type="xs:boolean"/>
+      <xs:attribute default="false" name="progression" type="xs:boolean"/>
+      <xs:attribute default="false" name="treatment" type="xs:boolean"/>
+      <xs:attribute default="false" name="incidence" type="xs:boolean"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Population element -->
+  <xs:element name="population">
+    <xs:complexType>
+      <xs:attribute name="file" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Birthrate element -->
+  <xs:element name="birthrate">
+    <xs:complexType>
+      <xs:attribute default="false" name="from.population.data" type="xs:boolean"/>
+      <xs:attribute name="fraction" type="fraction"/>
+      <xs:attribute name="number" type="xs:integer"/>
+      <xs:attribute name="file" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Mortality element -->
+  <xs:element name="mortality">
+    <xs:complexType>
+      <xs:attribute use="optional" name="file" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Ages element -->
+  <xs:element name="ages">
+    <xs:complexType>
+      <xs:attribute use="required" name="lower.limits" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--VXa element -->
+  <xs:element name="VXa">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="1" ref="VXa.states"/>
+        <xs:element minOccurs="0" name="VXa.incidence" type="incidence"/>
+        <xs:element minOccurs="0" ref="VXa.progression"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--VXa states element -->
+  <xs:element name="VXa.states">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="unbounded" ref="state"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--VXa progression element -->
+  <xs:element name="VXa.progression">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="age.groups"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="VXa.parameter"/>
+        <xs:element minOccurs="0" maxOccurs="1" ref="constant.transition.matrix"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="transition.matrix"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--VXa parameter element -->
+  <xs:element name="VXa.parameter">
+    <xs:complexType>
+      <xs:attribute use="optional" name="age.group" type="agegroupID"/>
+      <xs:attribute use="optional" name="TREAT.state" type="parametername"/>
+      <xs:attribute use="optional" name="RISK.state" type="parametername"/>
+      <xs:attribute use="optional" name="DRUGSENS.state" type="parametername"/>
+      <xs:attribute use="optional" name="TB.state" type="parametername"/>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute use="required" name="value" type="nonnegdouble"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TREAT element -->
+  <xs:element name="TREAT">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="1" ref="TREAT.states"/>
+        <xs:element minOccurs="0" name="TREAT.incidence" type="incidence"/>
+        <xs:element minOccurs="0" ref="TREAT.progression"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TREAT states element -->
+  <xs:element name="TREAT.states">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="unbounded" ref="state"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TREAT progression element -->
+  <xs:element name="TREAT.progression">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="age.groups"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="TREAT.parameter"/>
+        <xs:element minOccurs="0" maxOccurs="1" ref="constant.transition.matrix"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="transition.matrix"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TREAT parameter element -->
+  <xs:element name="TREAT.parameter">
+    <xs:complexType>
+      <xs:attribute use="optional" name="age.group" type="agegroupID"/>
+      <xs:attribute use="optional" name="VXa.state" type="parametername"/>
+      <xs:attribute use="optional" name="RISK.state" type="parametername"/>
+      <xs:attribute use="optional" name="DRUGSENS.state" type="parametername"/>
+      <xs:attribute use="optional" name="TB.state" type="parametername"/>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute use="required" name="value" type="nonnegdouble"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--RISK element -->
+  <xs:element name="RISK">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="1" ref="RISK.states"/>
+        <xs:element minOccurs="0" name="RISK.incidence" type="incidence"/>
+        <xs:element minOccurs="0" ref="RISK.progression"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--RISK states element -->
+  <xs:element name="RISK.states">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="unbounded" ref="state"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--RISK progression element -->
+  <xs:element name="RISK.progression">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="age.groups"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="RISK.parameter"/>
+        <xs:element minOccurs="0" maxOccurs="1" ref="constant.transition.matrix"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="transition.matrix"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--RISK parameter element -->
+  <xs:element name="RISK.parameter">
+    <xs:complexType>
+      <xs:attribute use="optional" name="age.group" type="agegroupID"/>
+      <xs:attribute use="optional" name="VXa.state" type="parametername"/>
+      <xs:attribute use="optional" name="TREAT.state" type="parametername"/>
+      <xs:attribute use="optional" name="DRUGSENS.state" type="parametername"/>
+      <xs:attribute use="optional" name="TB.state" type="parametername"/>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute use="required" name="value" type="nonnegdouble"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--DRUGSENS element -->
+  <xs:element name="DRUGSENS">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="1" ref="DRUGSENS.states"/>
+        <xs:element minOccurs="0" name="DRUGSENS.incidence" type="incidence"/>
+        <xs:element minOccurs="0" ref="DRUGSENS.progression"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--DRUGSENS states element -->
+  <xs:element name="DRUGSENS.states">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="unbounded" ref="state"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--DRUGSENS progression element -->
+  <xs:element name="DRUGSENS.progression">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="age.groups"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="DRUGSENS.parameter"/>
+        <xs:element minOccurs="0" maxOccurs="1" ref="constant.transition.matrix"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="transition.matrix"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--DRUGSENS parameter element -->
+  <xs:element name="DRUGSENS.parameter">
+    <xs:complexType>
+      <xs:attribute use="optional" name="age.group" type="agegroupID"/>
+      <xs:attribute use="optional" name="VXa.state" type="parametername"/>
+      <xs:attribute use="optional" name="TREAT.state" type="parametername"/>
+      <xs:attribute use="optional" name="RISK.state" type="parametername"/>
+      <xs:attribute use="optional" name="TB.state" type="parametername"/>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute use="required" name="value" type="nonnegdouble"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TB element -->
+  <xs:element name="TB">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="TB.states"/>
+        <xs:element ref="seeded.infections"/>
+        <xs:element ref="TB.progression"/>
+        <xs:element ref="TB.infectivity"/>
+        <xs:element ref="TB.transmission"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TB states element -->
+  <xs:element name="TB.states">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="unbounded" ref="state"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- State element -->
+  <xs:element name="state">
+    <xs:complexType>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute name="fraction.at.birth" type="fraction"/>
+      <xs:attribute use="optional" name="seeding.default" type="xs:boolean"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Seeded infections element -->
+  <xs:element name="seeded.infections">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element maxOccurs="unbounded" ref="seeded.infection"/>
+      </xs:sequence>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute use="required" name="value" type="nonnegdouble"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Seeded infection element -->
+  <xs:element name="seeded.infection">
+    <xs:complexType>
+      <xs:attribute use="required" name="age.from" type="xs:nonNegativeInteger"/>
+      <xs:attribute use="required" name="age.thru" type="xs:nonNegativeInteger"/>
+      <xs:attribute use="required" name="fraction" type="fraction"/>
+      <xs:attribute use="required" name="state" type="parametername"/>
+      <xs:attribute use="required" name="DRUGSENS.seeded.state" type="parametername"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TB progression element -->
+  <xs:element name="TB.progression">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="age.groups"/>
+        <xs:element maxOccurs="unbounded" ref="TB.parameter"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="tests"/>
+        <xs:element minOccurs="0" maxOccurs="1" ref="constant.transition.matrix"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="transition.matrix"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TB infectivity element -->
+  <xs:element name="TB.infectivity">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="age.groups"/>
+        <xs:element maxOccurs="unbounded" ref="TB.parameter"/>
+        <xs:element minOccurs="1" maxOccurs="unbounded" ref="infectivity.matrix"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Infectivity matrix element -->
+  <xs:element name="infectivity.matrix">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element maxOccurs="unbounded" ref="infectivity"/>
+      </xs:sequence>
+      <xs:attribute use="required" name="Mtb-strain" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Infectivity element -->
+  <xs:element name="infectivity">
+    <xs:complexType>
+      <xs:attribute use="required" name="state" type="parametername"/>
+      <xs:attribute use="required" name="value" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TB transmission element -->
+  <xs:element name="TB.transmission">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="1" ref="age.groups"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="TB.parameter"/>
+        <xs:element minOccurs="1" maxOccurs="unbounded" ref="transmission.matrix"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TB parameter element -->
+  <xs:element name="TB.parameter">
+    <xs:complexType>
+      <xs:attribute use="optional" name="age.group" type="agegroupID"/>
+      <xs:attribute use="optional" name="VXa.state" type="parametername"/>
+      <xs:attribute use="optional" name="TREAT.state" type="parametername"/>
+      <xs:attribute use="optional" name="RISK.state" type="parametername"/>
+      <xs:attribute use="optional" name="DRUGSENS.state" type="parametername"/>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute use="required" name="value" type="nonnegdouble"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Parameter element -->
+  <xs:element name="parameter">
+    <xs:complexType>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute use="required" name="value" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Age groups element -->
+  <xs:element name="age.groups">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="1" maxOccurs="unbounded" ref="age.group"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Age group element -->
+  <xs:element name="age.group">
+    <xs:complexType>
+      <xs:attribute use="required" name="name" type="agegroupID"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Transmission matrix element -->
+  <xs:element name="transmission.matrix">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="parameter"/>
+        <xs:element maxOccurs="unbounded" ref="transition"/>
+        <xs:element minOccurs="0" maxOccurs="1" name="multiplier" type="timed.parameter"/>
+      </xs:sequence>
+      <xs:attribute use="required" name="Mtb-strain" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Transition matrix element -->
+  <xs:element name="transition.matrix">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="parameter"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="transition"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" name="multiplier" type="timed.parameter"/>
+      </xs:sequence>
+      <xs:attribute use="optional" name="after.test" type="xs:string"/>
+      <xs:attribute use="optional" name="used.in" type="xs:string"/>
+      <xs:attribute default="false" name="rates.as.fraction.of.population" type="xs:boolean"/>
+      <xs:attribute use="optional" name="expression" type="xs:string"/>
+      <xs:attribute default="false" name="trigger" type="xs:string"/>
+      <xs:attribute use="required" name="name" type="parametername"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Tests element -->
+  <xs:element name="tests">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="test"/>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="compound.test"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Test element -->
+  <xs:element name="test">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:choice minOccurs="1" maxOccurs="unbounded">
+          <xs:element ref="TB.state.tested"/>
+        </xs:choice>
+        <xs:element minOccurs="0" maxOccurs="1" name="multiplier" type="timed.parameter"/>
+      </xs:sequence>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute use="optional" name="age.group" type="agegroupID"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TB state tested element -->
+  <xs:element name="TB.state.tested">
+    <xs:complexType>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute use="required" name="fraction.positive" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!--TREAT state tested element -->
+  <xs:element name="TREAT.state.tested">
+    <xs:complexType>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute use="required" name="fraction.positive" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Compound test element -->
+  <xs:element name="compound.test">
+    <xs:complexType>
+      <xs:attribute use="required" name="name" type="parametername"/>
+      <xs:attribute use="required" name="expression" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Constant transition matrix element -->
+  <xs:element name="constant.transition.matrix">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="parameter"/>
+        <xs:element maxOccurs="unbounded" ref="transition"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Cotransition element -->
+  <xs:element name="cotransition">
+    <xs:complexType>
+      <xs:attribute use="required" name="dim" type="dimname"/>
+      <xs:attribute use="required" name="from" type="xs:string"/>
+      <xs:attribute use="required" name="to" type="xs:string"/>
+      <xs:attribute use="required" name="rate"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Transition element -->
+  <xs:element name="transition">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element minOccurs="0" maxOccurs="unbounded" ref="cotransition"/>
+      </xs:sequence>
+      <xs:attribute use="required" name="from" type="parametername"/>
+      <xs:attribute use="required" name="rate"/>
+      <xs:attribute use="required" name="to" type="parametername"/>
+    </xs:complexType>
+  </xs:element>
+  
+  <!-- Timed parameter element -->
+  <xs:complexType name="timed.parameter">
+    <xs:attribute use="required" name="name" type="parametername"/>
+    <xs:attribute use="required" name="times" type="xs:string"/>
+    <xs:attribute use="required" name="values" type="xs:string"/>
+    <xs:attribute default="false" name="interpolate" type="xs:boolean"/>
+  </xs:complexType>
+</xs:schema>
+
